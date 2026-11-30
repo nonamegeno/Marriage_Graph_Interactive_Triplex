@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Родословный портрет села Елфимова, версия 2.4 (28.11.2026; данные: выгрузка Familio от 29.11.2026) -->
-<html lang="ru"><head><meta charset="utf-8"><meta name="version" content="2.4"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Родословный портрет села Елфимова</title>
+<!-- Родословный портрет села Елфимова, версия 2.5 (29.11.2026; данные: выгрузка Familio от 29.11.2026) -->
+<html lang="ru"><head><meta charset="utf-8"><meta name="version" content="2.5"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Родословный портрет села Елфимова</title>
 <style>
 :root{--bg:#fff;--fg:#14414d;--ed:rgba(90,90,90,.40);--hi:#eb5d55;--pnl:rgba(255,255,255,.94);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--fg:#e8e8e8;--ed:rgba(200,200,200,.12);--hi:#ff6a5e;--pnl:rgba(30,31,36,.93)}}
@@ -147,7 +147,17 @@ function path(e){const pts=[N[e[0]]];for(const d of e[2])pts.push(DM[d]);pts.pus
   if(((x1<-M&&x2<-M)||(x1>W+M&&x2>W+M)||(y1<-M&&y2<-M)||(y1>H+M&&y2>H+M))&&(POLY||Math.abs(q.a-p.a)<1.2)){cut=true;continue}
   if(cut){x.moveTo(x1,y1);cut=false}seg(p,q)}}
 function inSet(e){if(!set)return 0;const[a,b]=e;return (set.A.has(a)&&set.A.has(b))||(set.B.has(a)&&set.B.has(b))}
-function draw(){draw0();ringLabels()}
+function draw(){draw0();ringLabels();markLabels()}
+const MARKS=[[1677,'1677 · первое упоминание села'],[1925,'1925 · граница исследования']];   // особые кольца времени («Персоны» и «Семьи»)
+function markList(){if(KIND=='s'||!R||R.length<2||Y0==null)return[];const sc=(R[1]-R[0])/25;return MARKS.filter(m=>m[0]>=Y0&&m[0]<=Y1).map(m=>({r:(R[0]+(m[0]-Y0)*sc)*k,t:m[1]}))}
+const markCol=()=>getComputedStyle(document.documentElement).getPropertyValue('--hi').trim()||'#eb5d55';
+function markRings(){const c=markCol();x.save();x.setLineDash([]);x.lineWidth=1.6;x.strokeStyle=c;x.globalAlpha=.85;for(const m of markList()){x.beginPath();x.arc(ox,oy,m.r,0,7);x.stroke()}x.restore()}
+function markLabels(){const L_=markList();if(!L_.length)return;const c=markCol(),bg=getComputedStyle(document.documentElement).getPropertyValue('--bg'),blk=[...document.querySelectorAll('#p,#rc,#ctl,#fp')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect());
+ x.save();x.font='bold 11px system-ui';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=3;
+ const free=(tx,ty,w)=>{if(tx-w/2<4||tx+w/2>W-4||ty<10||ty>H-10)return false;for(const b of blk)if(tx+w/2>b.left-4&&tx-w/2<b.right+4&&ty+9>b.top-4&&ty-9<b.bottom+4)return false;return true};
+ for(const m of L_){const w=x.measureText(m.t).width;for(let i=0;i<72;i++){const a=(-45+(i%2?1:-1)*Math.ceil(i/2)*5)*Math.PI/180,tx=ox+m.r*Math.cos(a),ty=oy+m.r*Math.sin(a);   // подпись ставится в первом свободном месте кольца: не под панелями и в пределах экрана
+  if(free(tx,ty,w)){x.globalAlpha=.7;x.strokeStyle=bg;x.strokeText(m.t,tx,ty);x.globalAlpha=1;x.fillStyle=c;x.fillText(m.t,tx,ty);break}}}
+ x.restore()}
 function ringList(){if(KIND=='s'||!R||R.length<2)return [];
  const sc=(R[1]-R[0])/25,r0=R[0],pxy=sc*k,steps=[1,2,5,10,25,50,100],stp=steps.find(s=>s*pxy>=50)||100,sub={100:50,50:25,25:5,10:5,5:1,2:1,1:0}[stp];
  const dx=Math.max(-ox,0,ox-W),dy=Math.max(-oy,0,oy-H),mind=Math.hypot(dx,dy),maxd=Math.max(Math.hypot(ox,oy),Math.hypot(W-ox,oy),Math.hypot(ox,H-oy),Math.hypot(W-ox,H-oy)),out=[];
@@ -161,7 +171,7 @@ function ringLabels(){const L_=ringList();if(!L_.length)return;const bg=getCompu
 function draw0(){x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
 x.lineWidth=1;x.setLineDash([3,4]);
 for(const q of ringList()){x.strokeStyle=q.major?(dark()?'rgba(170,180,190,.5)':'rgba(20,65,77,.5)'):(dark()?'rgba(160,170,180,.25)':'rgba(20,65,77,.28)');x.beginPath();x.arc(ox,oy,q.r,0,7);x.stroke()}
-x.setLineDash([]);x.lineWidth=dark()?1:1.2;x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ed');x.beginPath();
+markRings();x.setLineDash([]);x.lineWidth=dark()?1:1.2;x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ed');x.beginPath();
 const ew=e=>e[7]?Math.min(7,1.3+1.5*Math.sqrt(Math.max(0,ycnt(e)-1))):Math.min(3.5,.7+Math.log2(e[3]+1)*.6);
 const gt=e=>tn(e[7]?ey(e):(e[5]!=null?e[5]:N[e[1]][2])),gc=t=>{if(dark()){const v=Math.round(80+155*t);return `rgba(${v},${v},${v},${.16+.44*t})`}const v=Math.round(205-150*t);return `rgba(${v},${v},${v},${.4+.4*t})`};
 if(KIND=='s'){for(const e of E)if(!e[4]&&vis(e)&&!inSet(e)){x.beginPath();x.lineWidth=ew(e);x.strokeStyle=gc(gt(e));path(e);x.stroke()}}
